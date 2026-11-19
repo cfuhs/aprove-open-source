@@ -206,6 +206,8 @@ declare QDPNarrowing = aprove.verification.dpframework.DPProblem.Processors.QDPN
              ,NonrecursiveHeuristic = True
              ]
 
+declare QDPFocus = aprove.verification.dpframework.DPProblem.Processors.QDPFocusProcessor
+
 declare QDPSemanticLabelling = aprove.verification.dpframework.DPProblem.Processors.SemanticLabellingProcessor
     defaults [CarrierSetSize = 2
              ,AllowQuasi = True
