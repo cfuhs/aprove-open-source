@@ -167,9 +167,6 @@ public class QDPFocusProcessor extends QDPProblemProcessor {
         FunctionSymbol rhsRoot = rhs.getRootSymbol();
         boolean[] rhsFilter = protoAfs.get(rhsRoot);
 
-        // does this method call change anything?
-        boolean filterWasUpdated = false;
-
         for (int j = 0; j < rhsRoot.getArity(); j++) {
             if (rhsFilter[j]) {
                 // we keep the jth argument of rhsRoot, so make sure that
@@ -186,8 +183,8 @@ public class QDPFocusProcessor extends QDPProblemProcessor {
                             if (lhsArgVars.contains(x)) { // found it!
                                 // we must keep the ith argument of lhsRoot
                                 lhsFilter[i] = true;
-                                filterWasUpdated = true;
-                                break;
+                                // the set rhsOnlyVars has become stale, so return
+                                return true;
                             }
                         }
                         // if we have not found x before the end of the last
@@ -202,7 +199,7 @@ public class QDPFocusProcessor extends QDPProblemProcessor {
                 }
             }
         }
-        return filterWasUpdated;
+        return false;
     }
 
     /**
