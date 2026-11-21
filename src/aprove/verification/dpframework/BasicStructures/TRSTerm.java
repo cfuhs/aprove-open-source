@@ -596,6 +596,11 @@ public abstract class TRSTerm
         return vps;
     }
 
+    /**
+     * Returns the set of variables of this TRSTerm; result may be modified.
+     *
+     * @return the set of variables of this TRSTerm; result may be modified
+     */
     @Override
     public final Set<TRSVariable> getVariables() {
         final Set<TRSVariable> vars = new LinkedHashSet<TRSVariable>();
