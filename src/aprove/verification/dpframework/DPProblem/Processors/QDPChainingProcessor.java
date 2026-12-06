@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
+import aprove.Globals;
 import aprove.prooftree.Export.Utility.Export_Util;
 import aprove.prooftree.Proofs.Proof;
 import aprove.strategies.Abortions.Abortion;
@@ -99,6 +100,9 @@ public class QDPChainingProcessor extends QDPProblemProcessor {
                     }
                     newToOldDPs.put(dpChained, new Pair<>(dpRight, dpLeft));
                 }
+            }
+            if (Globals.useAssertions) {
+                assert ! newToOldDPs.isEmpty(); // nothing chained after all!
             }
             // still here? then we can build the new DP problem
             Set<Rule> newP = new LinkedHashSet<>();
