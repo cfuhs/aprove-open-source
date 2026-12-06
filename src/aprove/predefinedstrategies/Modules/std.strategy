@@ -210,6 +210,8 @@ declare QDPFocus = aprove.verification.dpframework.DPProblem.Processors.QDPFocus
 
 declare QDPChaining = aprove.verification.dpframework.DPProblem.Processors.QDPChainingProcessor
 
+declare QDPToLCDP = aprove.verification.dpframework.DPProblem.Processors.QDPToLCDPProcessor
+
 declare QDPSemanticLabelling = aprove.verification.dpframework.DPProblem.Processors.SemanticLabellingProcessor
     defaults [CarrierSetSize = 2
              ,AllowQuasi = True
