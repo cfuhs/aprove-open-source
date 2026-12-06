@@ -241,8 +241,7 @@ public class QDPFocusProcessor extends QDPProblemProcessor {
                 continue;
             }
             TRSTerm sj = s.getArgument(j);
-            Set<TRSVariable> sjVars = sj.getVariables(); 
-            if (sjVars.contains(si)) {
+            if (sj.hasSubterm(si)) {
                 // siVar is not a /linear/ variable in s
                 return false;
             }
