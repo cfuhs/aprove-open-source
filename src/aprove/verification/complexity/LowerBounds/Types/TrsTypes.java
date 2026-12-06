@@ -92,6 +92,11 @@ public class TrsTypes implements Iterable<Type>, Exportable {
     }
 
     @Override
+    public String toString() {
+        return this.export(new PLAIN_Util());
+    }
+
+    @Override
     public TrsTypes clone() {
         TrsTypes res = new TrsTypes();
         res.types.putAll(this.types);
