@@ -42,6 +42,7 @@ public class QDPChainingProcessor extends QDPProblemProcessor {
 
     private final boolean keepMinimality;
     private final boolean allowSelfChaining;
+    private final boolean allowMakingSelfLoops;
     private final int maxLeft;
     private final int maxRight;
 
@@ -49,6 +50,7 @@ public class QDPChainingProcessor extends QDPProblemProcessor {
     public QDPChainingProcessor(Arguments arguments) {
         this.keepMinimality = arguments.keepMinimality;
         this.allowSelfChaining = arguments.allowSelfChaining;
+        this.allowMakingSelfLoops = arguments.allowMakingSelfLoops;
         this.maxLeft = arguments.maxLeft;
         this.maxRight = arguments.maxRight;
     }
@@ -93,6 +95,16 @@ public class QDPChainingProcessor extends QDPProblemProcessor {
             Map<Rule, Pair<Rule, Rule>> newToOldDPs = new LinkedHashMap<>();
             for (Rule dpRight : pRight) {
                 for (Rule dpLeft : pLeft) {
+                    if (! this.allowMakingSelfLoops) {
+                        FunctionSymbol newLhsRoot = dpRight.getLeft().getRootSymbol();
+                        FunctionSymbol newRhsRoot = ((TRSFunctionApplication) dpLeft.getRight()).getRootSymbol();
+                        if (newLhsRoot.equals(newRhsRoot)) {
+                            // don't go from g#(...) -> rootSym(...)
+                            // and rootSym(...) -> g#(...)
+                            // to g#(...) -> g#(...)
+                            continue nextCandidateSymbol;
+                        }
+                    }
                     Rule dpChained = chainDPs(dpRight, dpLeft);
                     if (dpChained == null) {
                         // alas, this symbol is not chainable after all
@@ -379,6 +391,10 @@ public class QDPChainingProcessor extends QDPProblemProcessor {
 
         // allow application of processor to f# with f#(...) -> f#(...) in P?
         public boolean allowSelfChaining = false;
+
+        // allow chaining g#(...) -> f#(...) and f#(...) -> g#(...)
+        // to g#(...) -> g#(...)?
+        public boolean allowMakingSelfLoops = false;
 
         // maximum number of rules of the form f#(...) -> v in P to allow
         public int maxLeft = Integer.MAX_VALUE;
