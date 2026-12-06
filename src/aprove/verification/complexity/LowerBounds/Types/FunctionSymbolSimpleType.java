@@ -79,6 +79,23 @@ public class FunctionSymbolSimpleType implements Exportable {
         return this.numberOfRecursiveArgs() == 1;
     }
 
+    /**
+     * Apply a type renaming to fDecl and return the result.
+     *
+     * @param fDecl a function symbol type declaration; not modified by this call
+     * @param typeRenaming the typeRenaming to use; not modified by this call
+     * @return a type-renamed version of fDecl
+     */
+    public FunctionSymbolSimpleType rename(Map<Type, Type> typeRenaming) {
+        List<Type> newArgTypes = new ArrayList<>();
+        for (Type argType : this.argumentTypes) {
+            Type newArgType = typeRenaming.getOrDefault(argType, argType);
+            newArgTypes.add(newArgType);
+        }
+        Type newReturnType = typeRenaming.getOrDefault(this.returnType, this.returnType);
+        return new FunctionSymbolSimpleType(newReturnType, newArgTypes);
+    }
+
     @Override
     public int hashCode() {
         int prime = 31;
