@@ -53,6 +53,24 @@ public class TrsTypes implements Iterable<Type>, Exportable {
         }
     }
 
+    /**
+     * Apply a type renaming of this TrsTypes object (not modified by this call)
+     * and return the result.
+     *
+     * @param typeRenaming the typeRenaming to use; not modified by this call
+     * @return a type-renamed version of this TrsTypes object
+     */
+    public TrsTypes rename(Map<Type, Type> typeRenaming) {
+        TrsTypes result = new TrsTypes();
+        for (Map.Entry<FunctionSymbol, FunctionSymbolSimpleType> fToDecl : types.entrySet()) {
+            FunctionSymbol f = fToDecl.getKey();
+            FunctionSymbolSimpleType fDecl = fToDecl.getValue();
+            FunctionSymbolSimpleType newFDecl = fDecl.rename(typeRenaming);
+            result.declare(f, newFDecl);
+        }
+        return result;
+    }
+
     public FunctionSymbolSimpleType lookupType(FunctionSymbol c) {
         assert types.containsKey(c);
         return types.get(c);
