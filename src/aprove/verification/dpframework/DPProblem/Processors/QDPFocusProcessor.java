@@ -9,6 +9,7 @@ import java.util.Set;
 
 import aprove.Globals;
 import aprove.prooftree.Export.Utility.Export_Util;
+import aprove.prooftree.Export.Utility.PLAIN_Util;
 import aprove.prooftree.Proofs.Proof;
 import aprove.strategies.Abortions.Abortion;
 import aprove.strategies.Abortions.AbortionException;
@@ -99,6 +100,11 @@ public class QDPFocusProcessor extends QDPProblemProcessor {
                         // remember to check DPs with f# at the rhs root
                         // in the next iteration of the do-while loop
                         currentlyChangedSymbols.add(dp.getRootSymbol());
+                        // we returned after propagating just /one/ variable
+                        // below the i-th argument of the rhs, but there may
+                        // be more to propagate from below g# at its
+                        // arguments j > i => add rhsRootSym as well!
+                        currentlyChangedSymbols.add(rhsRootSym);
                     }
                 }
             }
