@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import aprove.Globals;
 import aprove.prooftree.Export.Utility.Export_Util;
@@ -1351,19 +1352,21 @@ public class QDPToLCDPProcessor extends QDPProblemProcessor {
         private final TheoryTypeGuess theoryTypeGuess;
         private final Map<FunctionSymbol, TheorySymbol> qdpSymsToTheorySyms;
         private final IntLCDPProblem lcDPProblem;
+        private final List<String> externalToolCall;
         private final List<String> externalToolResponse;
         private final QTRSProblem newQTRS;
 
         public QDPToLCDPProof(QDPProblem oldQDP,
                 TrsTypes typeInfo, TheoryTypeGuess theoryTypeGuess,
                 Map<FunctionSymbol, TheorySymbol> qdpSymsToTheorySyms,
-                IntLCDPProblem lcDPProblem,
+                IntLCDPProblem lcDPProblem, List<String> externalToolCall,
                 List<String> externalToolResponse, QTRSProblem newQTRS) {
             this.oldQDP = oldQDP;
             this.typeInfo = typeInfo;
             this.theoryTypeGuess = theoryTypeGuess;
             this.qdpSymsToTheorySyms = qdpSymsToTheorySyms;
             this.lcDPProblem = lcDPProblem;
+            this.externalToolCall = externalToolCall;
             this.externalToolResponse = externalToolResponse;
             this.newQTRS = newQTRS;
         }
@@ -1389,8 +1392,10 @@ public class QDPToLCDPProcessor extends QDPProblemProcessor {
                 sb.append(o.linebreak());
             }
             sb.append(o.cond_linebreak());
-            sb.append("The following LCTRS DP Problem was passed to the external tool with command "
-                    + EXTERNAL_ARI_TOOL_CALL + ':');
+            sb.append("The following LCTRS DP Problem was passed to the external tool with command \"");
+            sb.append(this.externalToolCall.stream()
+                .collect(Collectors.joining(" ")));
+            sb.append("\":");
             sb.append(o.linebreak());
             sb.append(o.cond_linebreak());
             sb.append(o.preFormatted(this.lcDPProblem.toARI()));
