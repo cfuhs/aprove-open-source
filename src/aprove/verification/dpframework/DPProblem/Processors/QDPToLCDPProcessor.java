@@ -19,6 +19,7 @@ import aprove.Globals;
 import aprove.prooftree.Export.Utility.Export_Util;
 import aprove.strategies.Abortions.Abortion;
 import aprove.strategies.Abortions.AbortionException;
+import aprove.strategies.Annotations.ParamsViaArgumentObject;
 import aprove.verification.complexity.LowerBounds.Types.FunctionSymbolSimpleType;
 import aprove.verification.complexity.LowerBounds.Types.TrsTypes;
 import aprove.verification.complexity.LowerBounds.Types.Type;
@@ -78,6 +79,13 @@ public class QDPToLCDPProcessor extends QDPProblemProcessor {
     private static final TRSFunctionApplication TRUE_TERM = TRSTerm.createFunctionApplication(FunctionSymbol.create("true", 0));
     private static final TRSFunctionApplication FALSE_TERM = TRSTerm.createFunctionApplication(FunctionSymbol.create("false", 0));
     private static final int LOCAL_CONFLUENCE_TEST_DEPTH = 2;
+
+    private final int externalTimeout;
+
+    @ParamsViaArgumentObject
+    public QDPToLCDPProcessor(Arguments arguments) {
+        this.externalTimeout = arguments.externalTimeout;
+    }
 
     @Override
     public boolean isQDPApplicable(QDPProblem qdp) {
@@ -149,7 +157,9 @@ public class QDPToLCDPProcessor extends QDPProblemProcessor {
 
             aborter.checkAbortion();
             // (7) invoke external tool (e.g., crest-sn); check its answer
-            List<String> externalResponse = callExternalTool(translatedProblem, aborter); 
+            List<String> externalToolCall = prepareExternalToolCall();
+            List<String> externalResponse = callExternalTool(translatedProblem,
+                externalToolCall, aborter);
             // (8) what does the external tool say?
             YNM responseYNM = extractResult(externalResponse);
             if (Globals.DEBUG_FUHS) {
@@ -167,7 +177,7 @@ public class QDPToLCDPProcessor extends QDPProblemProcessor {
             QTRSProblem qtrs = qdp.getRwithQ().createTermination();
             QDPToLCDPProof proof = new QDPToLCDPProof(qdp, typeInfo,
                 theoryTypeGuess, inputToTheorySymbols, translatedProblem,
-                externalResponse, qtrs);
+                externalToolCall, externalResponse, qtrs);
             Result result = ResultFactory.proved(qtrs, YNMImplication.EQUIVALENT, proof);
             return result;
         }
@@ -330,14 +340,35 @@ public class QDPToLCDPProcessor extends QDPProblemProcessor {
      * and returns the lines that it printed to stdout.
      *
      * @param intLCDPProblem to be solved
+     * @param callWithArgs the call to the external tool with its arguments
      * @param aborter
      * @return the external tool's printout to stdout
      */
-    private List<String> callExternalTool(IntLCDPProblem intLCDPProblem, Abortion aborter) {
+    private List<String> callExternalTool(IntLCDPProblem intLCDPProblem,
+        List<String> callWithArgs, Abortion aborter) {
         String ariProblem = intLCDPProblem.toARI();
-        TermCompToolCaller externalToolCaller = new TermCompToolCaller(EXTERNAL_ARI_TOOL_CALL);
+        TermCompToolCaller externalToolCaller = new TermCompToolCaller(callWithArgs);
         List<String> response = externalToolCaller.solve(ariProblem, aborter);
         return response;
+    }
+
+    /**
+     * Returns the call to the external tool (without the input filename)
+     * to be executed. Useful, e.g., for adding timeout information.
+     *
+     * @return the call to the external tool (without the input filename)
+     *  to be executed
+     */
+    private List<String> prepareExternalToolCall() {
+        List<String> callWithArgs;
+        if (this.externalTimeout <= 0) {
+            callWithArgs = EXTERNAL_ARI_TOOL_CALL;
+        } else {
+            callWithArgs = new ArrayList<>(EXTERNAL_ARI_TOOL_CALL);
+            callWithArgs.add("-t");
+            callWithArgs.add(Integer.toString(this.externalTimeout));
+        }
+        return callWithArgs;
     }
 
     /**
@@ -1373,5 +1404,10 @@ public class QDPToLCDPProcessor extends QDPProblemProcessor {
             }
             return sb.toString();
         }
+    }
+
+    public static class Arguments {
+        // timeout in seconds for external tool, 0 or negative means none
+        public int externalTimeout = -1;
     }
 }
