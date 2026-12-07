@@ -1384,7 +1384,7 @@ public class QDPToLCDPProcessor extends QDPProblemProcessor {
                 // rename Ffoo back to foo for proof presentation to the user
                 FunctionSymbol ff = oldToNew.getKey();
                 FunctionSymbol f = FunctionSymbol.create(ff.getName().replaceFirst(USER_DEFINED_FUNCTION_PREFIX, ""), ff.getArity());
-                sb.append(oldToNew.getKey().export(o));
+                sb.append(f.export(o));
                 sb.append(o.appSpace());
                 sb.append(" = ");
                 sb.append(o.appSpace());
