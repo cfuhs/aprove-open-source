@@ -39,6 +39,7 @@ import aprove.verification.dpframework.BasicStructures.TRSVariable;
 import aprove.verification.dpframework.DPProblem.QDPProblem;
 import aprove.verification.dpframework.DPProblem.QDPProof;
 import aprove.verification.dpframework.DPProblem.tolctrs.TermCompToolCaller;
+import aprove.verification.dpframework.DPProblem.tolctrs.NestedRecursionChecker;
 import aprove.verification.dpframework.DPProblem.tolctrs.QuasiReducibilityChecker;
 import aprove.verification.dpframework.DPProblem.tolctrs.TheorySymbolEncodingDetector;
 import aprove.verification.dpframework.TRSProblem.QTRSProblem;
@@ -82,10 +83,12 @@ public class QDPToLCDPProcessor extends QDPProblemProcessor {
     private static final int LOCAL_CONFLUENCE_TEST_DEPTH = 2;
 
     private final int externalTimeout;
+    private final boolean allowNestedRecursion;
 
     @ParamsViaArgumentObject
     public QDPToLCDPProcessor(Arguments arguments) {
         this.externalTimeout = arguments.externalTimeout;
+        this.allowNestedRecursion = arguments.allowNestedRecursion;
     }
 
     @Override
@@ -96,6 +99,14 @@ public class QDPToLCDPProcessor extends QDPProblemProcessor {
         }
         // don't work on qdp if Q contains tuple symbols
         if (! Collections.disjoint(tupleSymbols, qdp.getQ().getSignature())) {
+            return false;
+        }
+        // if R has a rule f(...) -> r such that r = ... g(... h(...) ...) ...
+        // for defined symbols g and h that may call (or be) f, possibly
+        // transitively, the output obligation R may lead to the DPs of the
+        // current obligation and we may not make any progress
+        QTRSProblem qtrs = qdp.getRwithQ();
+        if (! this.allowNestedRecursion && NestedRecursionChecker.hasNestedRecursion(qtrs)) {
             return false;
         }
         return true;
@@ -1414,5 +1425,7 @@ public class QDPToLCDPProcessor extends QDPProblemProcessor {
     public static class Arguments {
         // timeout in seconds for external tool, 0 or negative means none
         public int externalTimeout = -1;
+        // allow nested recursion in R?
+        public boolean allowNestedRecursion = false;
     }
 }
